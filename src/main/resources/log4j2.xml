@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="INFO">
+
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+              <PatternLayout pattern="%d{ISO8601} [%t] %-5level %logger{36} %X{*} %M %L - %msg%n%throwable{short}"/>
+        </Console>
+
+        <!-- ELK HTTP Appender definition remains the same -->
+        <Http name="ELK_HTTP_Appender" url="https://my-elasticsearch-project-d47172.es.us-east-1.aws.elastic.cloud:443/mule-nonprod-logs/_doc">
+            <JsonLayout compact="true" eventEol="true" properties="true" />         
+            <Property name="Content-Type" value="application/json"/>
+            <Property name="Authorization" value="ApiKey SUxXUVJKb0J5bW5qakZRYWxiMU86Mkx6QlRVeUpneWxWM01UbG9LWFZ4QQ=="/>
+            <Property name="connectTimeoutMillis" value="600000"/>
+            <Property name="readTimeoutMillis" value="600000"/>
+        </Http>
+    </Appenders>
+
+    <Loggers>
+        <!-- 1. DEFAULT ROOT LOGGER: Set to INFO or WARN. 
+             This will suppress most deployment (DEBUG) chatter from Mule's core components. 
+             It is only linked to the Console appender. -->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+        </Root>
+
+        
+        <!-- 3. APPLICATION-SPECIFIC LOGGER (The Solution) -->
+        <!-- This logger is for your custom code: -->
+        <!-- - name: Define this to match the 'category' attribute in your <logger> components in your Mule flow XML. -->
+        <!-- - level: Set to DEBUG to capture all DEBUG messages from your code. -->
+        <!-- - additivity="false": Crucial! Stops logs from also being sent up to the Root logger (which would prevent filtering). -->
+        <!-- - AppenderRef: Only links to ELK_HTTP_Appender. -->
+        <Logger name="com.send.to.elk.app.flowlogs" level="INFO">
+            <AppenderRef ref="ELK_HTTP_Appender"/>
+            <AppenderRef ref="Console"/>
+        </Logger>
+        
+    </Loggers>
+
+</Configuration>

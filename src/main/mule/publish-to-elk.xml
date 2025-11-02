@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+    xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+    xmlns="http://www.mulesoft.org/schema/mule/core" 
+    xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+    xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd">
+
+    <http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="40456f87-21b7-4c0b-afe7-7524723be1a0" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<flow name="elk-log-sample-flow" doc:id="380a6181-dbb9-4d33-9e5d-3d74f2ab92e5" >
+        <http:listener path="/log-test" doc:name="HTTP Listener" config-ref="HTTP_Listener_config"/>
+        
+        <logger level="INFO" doc:name="Log Start of Request" 
+                message="Incoming request received on flow: #[payload]" category="com.send.to.elk.app.flowlogs"/>
+        
+        <set-payload value='#[{"status": "success", "message": "Log sent to ELK!"}]' doc:name="Set Response Payload" />
+
+        <logger level="INFO" doc:name="Log Successful Response" 
+                message="Response sent to client. Final payload structure: #[payload]" category="com.send.to.elk.app.flowlogs"/>
+                
+        <error-handler >
+            <on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="09329f6b-7d4e-4a7f-8f8e-1a2492ca9adb" type="ANY">
+                <logger level="INFO" doc:name="Log Error" 
+                        message="An error occurred" category="com.send.to.elk.app.flowlogs"/>
+            </on-error-continue>
+        </error-handler>
+
+    </flow>
+</mule>
